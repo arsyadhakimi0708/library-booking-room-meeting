@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Library Kolej ATX</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/@fontsource/inter@4.5.0/index.min.css" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        body {
+            background: url('https://image.qwenlm.ai/public_source/b6b2704c-b97f-445e-b0d8-373d964575c6/184a04ca5-9334-4818-9cb7-b5084cb685b2.png') no-repeat center center fixed;
+            background-size: cover;
+            min-height: 100vh;
+        }
+        .bg-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(15, 23, 42, 0.55);
+            z-index: 0;
+            pointer-events: none;
+        }
+        .glass { background: rgba(255,255,255,0.08); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.15); }
+        .glass-light { background: rgba(255,255,255,0.12); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.2); }
+        .glow { box-shadow: 0 0 40px rgba(168,85,247,0.25); }
+        .glow-green { box-shadow: 0 0 40px rgba(16,185,129,0.25); }
+        .gradient-text { background: linear-gradient(135deg, #c084fc, #a78bfa, #818cf8, #c084fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .btn-primary { background: linear-gradient(135deg, #8b5cf6, #6366f1); transition: all 0.3s; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(139,92,246,0.5); }
+        .btn-danger { background: linear-gradient(135deg, #ef4444, #dc2626); transition: all 0.3s; }
+        .btn-danger:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(239,68,68,0.4); }
+        .btn-success { background: linear-gradient(135deg, #10b981, #059669); transition: all 0.3s; }
+        .btn-success:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(16,185,129,0.4); }
+        .btn-warning { background: linear-gradient(135deg, #f59e0b, #d97706); transition: all 0.3s; }
+        .btn-warning:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(245,158,11,0.4); }
+        .card-hover { transition: all 0.3s; }
+        .card-hover:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,0.3); }
+        .fade-in { animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .slide-in { animation: slideIn 0.4s ease-out; }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: translateX(0); } }
+        .tab-active { background: linear-gradient(135deg, #8b5cf6, #6366f1); color: white; }
+        input, select { background: rgba(255,255,255,0.12) !important; border: 1px solid rgba(255,255,255,0.2) !important; color: white !important; transition: all 0.3s; }
+        input:focus, select:focus { border-color: #a78bfa !important; box-shadow: 0 0 0 3px rgba(167,139,250,0.3) !important; outline: none; }
+        input::placeholder { color: rgba(255,255,255,0.5) !important; }
+        .modal-overlay { background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); }
+        table thead th { background: rgba(139,92,246,0.25); }
+        table tbody tr { transition: all 0.2s; }
+        table tbody tr:hover { background: rgba(139,92,246,0.15); }
+        .notification { animation: notifSlide 0.4s ease-out; }
+        @keyframes notifSlide { from { opacity: 0; transform: translateX(100px); } to { opacity: 1; transform: translateX(0); } }
+        @media print {
+            body { background: white !important; color: black !important; }
+            .bg-overlay { display: none !important; }
+            .no-print { display: none !important; }
+            .glass, .glass-light { background: white !important; border: 1px solid #ccc !important; backdrop-filter: none !important; color: black !important; }
+            input, select { background: white !important; color: black !important; border: 1px solid #ccc !important; }
+            input::placeholder { color: #999 !important; }
+            .gradient-text { -webkit-text-fill-color: #8b5cf6 !important; background: none !important; }
+            table thead th { background: #e2e8f0 !important; color: black !important; }
+            table tbody tr { color: black !important; }
+            .btn-primary, .btn-danger, .btn-success, .btn-warning { background: #ccc !important; box-shadow: none !important; }
+        }
+        .floating { animation: floating 3s ease-in-out infinite; }
+        @keyframes floating { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        .pulse-dot { animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        .content-wrapper { position: relative; z-index: 1; }
+    </style>
+</head>
+<body>
+
+    <div class="bg-overlay"></div>
+
+    <!-- Notification Container -->
+    <div id="notificationContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 no-print"></div>
+
+    <!-- ===== LOGIN PAGE ===== -->
+    <div id="loginPage" class="content-wrapper min-h-screen flex items-center justify-center p-4 fade-in">
+        <div class="glass rounded-2xl p-8 w-full max-w-md glow">
+            <div class="text-center mb-8">
+                <div class="text-5xl mb-3 floating">📚</div>
+                <h1 class="text-3xl font-bold gradient-text">E-Library</h1>
+                <p class="text-gray-300 mt-1">Kolej ATX</p>
+                <div class="flex justify-center gap-2 mt-4">
+                    <span class="w-2 h-2 rounded-full bg-purple-400 pulse-dot"></span>
+                    <span class="w-2 h-2 rounded-full bg-indigo-400 pulse-dot" style="animation-delay:0.3s"></span>
+                    <span class="w-2 h-2 rounded-full bg-violet-400 pulse-dot" style="animation-delay:0.6s"></span>
+                </div>
+            </div>
+
+            <!-- Tab Switcher -->
+            <div class="flex mb-6 bg-white/10 rounded-xl p-1">
+                <button onclick="switchLoginTab('user')" id="tabUserLogin" class="flex-1 py-2 px-4 rounded-lg text-sm font-medium transition-all tab-active">Log Masuk Pengguna</button>
+                <button onclick="switchLoginTab('admin')" id="tabAdminLogin" class="flex-1 py-2 px-4 rounded-lg text-sm font-medium transition-all text-gray-300 hover:text-white">Log Masuk Admin</button>
+            </div>
+
+            <!-- User Login Form -->
+            <div id="userLoginForm" class="fade-in">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-200 mb-1">Nombor Matrik</label>
+                        <input type="text" id="loginMatrix" placeholder="Masukkan nombor matrik" class="w-full px-4 py-3 rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-200 mb-1">Email</label>
+                        <input type="email" id="loginEmail" placeholder="Masukkan email" class="w-full px-4 py-3 rounded-xl">
+                    </div>
+                    <button onclick="handleUserLogin()" class="btn-primary w-full py-3 rounded-xl text-white font-semibold text-sm">Log Masuk</button>
+                </div>
+                <p class="text-center text-gray-300 text-sm mt-6">
+                    Belum berdaftar? <a href="#" onclick="showPage('registerPage')" class="text-purple-300 hover:text-purple-200 font-medium">Daftar Sekarang</a>
+                </p>
+            </div>
+
+            <!-- Admin Login Form -->
+            <div id="adminLoginForm" class="hidden fade-in">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-200 mb-1">ID Admin</label>
+                        <input type="text" id="adminId" placeholder="Masukkan ID admin" class="w-full px-4 py-3 rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-200 mb-1">Kata Laluan</label>
+                        <input type="password" id="adminPassword" placeholder="Masukkan kata laluan" class="w-full px-4 py-3 rounded-xl">
+                    </div>
+                    <button onclick="handleAdminLogin()" class="btn-primary w-full py-3 rounded-xl text-white font-semibold text-sm">Log Masuk Admin</button>
+                </div>
+                <div class="mt-4 p-3 rounded-lg bg-amber-500/15 border border-amber-500/30">
+                    <!-- <p class="text-xs text-amber-200">🔐 Demo: ID: <b>admin</b> | Kata Laluan: <b>admin123</b></p> -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== REGISTER PAGE ===== -->
+    <div id="registerPage" class="content-wrapper hidden min-h-screen flex items-center justify-center p-4 fade-in">
+        <div class="glass rounded-2xl p-8 w-full max-w-lg glow-green">
+            <div class="text-center mb-6">
+                <div class="text-4xl mb-2">📝</div>
+                <h2 class="text-2xl font-bold gradient-text">Pendaftaran Pengguna Baru</h2>
+                <p class="text-gray-300 text-sm mt-1">Sila isi maklumat anda dengan lengkap</p>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-200 mb-1">Nama Pemohon</label>
+                    <input type="text" id="regName" placeholder="Masukkan nama penuh" class="w-full px-4 py-3 rounded-xl">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-200 mb-1">Nombor Matrik Pelajar/Pensyarah</label>
+                    <input type="text" id="regMatrix" placeholder="Contoh: A20210001" class="w-full px-4 py-3 rounded-xl">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-200 mb-1">Email</label>
+                    <input type="email" id="regEmail" placeholder="contoh@email.com" class="w-full px-4 py-3 rounded-xl">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-200 mb-1">No Telefon</label>
+                    <input type="tel" id="regPhone" placeholder="Contoh: 012-3456789" class="w-full px-4 py-3 rounded-xl">
+                </div>
+                <button onclick="handleRegister()" class="btn-success w-full py-3 rounded-xl text-white font-semibold text-sm">Daftar Sekarang</button>
+                <button onclick="showPage('loginPage')" class="w-full py-3 rounded-xl text-gray-300 hover:text-white text-sm font-medium transition-all">← Kembali ke Log Masuk</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== USER DASHBOARD ===== -->
+    <div id="userDashboard" class="content-wrapper hidden min-h-screen fade-in">
+        <!-- Navbar -->
+        <nav class="glass-light sticky top-0 z-40 no-print">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-16">
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl">📚</span>
+                        <span class="text-xl font-bold gradient-text">E-Library ATX</span>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <span class="text-sm text-gray-200">👤 <span id="userDisplayName"></span></span>
+                        <button onclick="handleLogout()" class="btn-danger px-4 py-2 rounded-lg text-white text-sm font-medium">Log Keluar</button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <!-- Welcome Banner -->
+            <div class="glass rounded-2xl p-6 mb-8 card-hover">
+                <h2 class="text-2xl font-bold text-white mb-1">Selamat Datang! </h2>
+                <p class="text-gray-300">Sistem E-Library Kolej ATX — Tempah bilik perpustakaan dengan mudah.</p>
+            </div>
+
+            <!-- Tab Navigation -->
+            <div class="flex gap-2 mb-6 no-print flex-wrap">
+                <button onclick="switchUserTab('booking')" id="userTabBooking" class="px-6 py-3 rounded-xl text-sm font-medium transition-all tab-active">📅 Tempahan Bilik</button>
+                <button onclick="switchUserTab('myBookings')" id="userTabMyBookings" class="px-6 py-3 rounded-xl text-sm font-medium transition-all text-gray-300 hover:text-white">📋 Tempahan Saya</button>
+                <button onclick="printPage()" class="px-6 py-3 rounded-xl text-sm font-medium transition-all text-gray-300 hover:text-white ml-auto">🖨️ Cetak Halaman</button>
+            </div>
+
+            <!-- Booking Form -->
+            <div id="userBookingSection" class="fade-in">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Form -->
+                    <div class="lg:col-span-1">
+                        <div class="glass rounded-2xl p-6 card-hover">
+                            <h3 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">➕ Tambah Tempahan</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-200 mb-1">Tarikh Tempahan</label>
+                                    <input type="date" id="bookDate" class="w-full px-4 py-3 rounded-xl">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-200 mb-1">Masa Mula</label>
+                                    <input type="time" id="bookStart" class="w-full px-4 py-3 rounded-xl">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-200 mb-1">Masa Tamat</label>
+                                    <input type="time" id="bookEnd" class="w-full px-4 py-3 rounded-xl">
+                                </div>
+                                <button onclick="addBooking()" class="btn-success w-full py-3 rounded-xl text-white font-semibold text-sm">Tambah Tempahan</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Table -->
+                    <div class="lg:col-span-2">
+                        <div class="glass rounded-2xl p-6 card-hover">
+                            <h3 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">📋 Senarai Tempahan Saya</h3>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-sm" id="userBookingTable">
+                                    <thead>
+                                        <tr class="text-left text-gray-200">
+                                            <th class="px-4 py-3 rounded-tl-lg">Bil</th>
+                                            <th class="px-4 py-3">Tarikh</th>
+                                            <th class="px-4 py-3">Masa Mula</th>
+                                            <th class="px-4 py-3">Masa Tamat</th>
+                                            <th class="px-4 py-3">Status</th>
+                                            <th class="px-4 py-3 rounded-tr-lg no-print">Tindakan</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="userBookingBody" class="text-gray-200">
+                                    </tbody>
+                                </table>
+                            </div>
+                            <p id="userBookingEmpty" class="text-center text-gray-400 py-8">Tiada tempahan dibuat.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- My Bookings Section -->
+            <div id="userMyBookingsSection" class="hidden fade-in">
+                <div class="glass rounded-2xl p-6 card-hover">
+                    <h3 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">📋 Semua Tempahan Saya</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm" id="myBookingsTable">
+                            <thead>
+                                <tr class="text-left text-gray-200">
+                                    <th class="px-4 py-3 rounded-tl-lg">ID</th>
+                                    <th class="px-4 py-3">Nama</th>
+                                    <th class="px-4 py-3">No Matrik</th>
+                                    <th class="px-4 py-3">Tarikh</th>
+                                    <th class="px-4 py-3">Masa Mula</th>
+                                    <th class="px-4 py-3">Masa Tamat</th>
+                                    <th class="px-4 py-3">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="myBookingsBody" class="text-gray-200">
+                            </tbody>
+                        </table>
+                    </div>
+                    <p id="myBookingsEmpty" class="text-center text-gray-400 py-8">Tiada rekod tempahan.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== ADMIN DASHBOARD ===== -->
+    <div id="adminDashboard" class="content-wrapper hidden min-h-screen fade-in">
+        <!-- Navbar -->
+        <nav class="glass-light sticky top-0 z-40 no-print">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-16">
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl">️</span>
+                        <span class="text-xl font-bold gradient-text">Panel Admin E-Library</span>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <span class="text-sm text-amber-300">👑 Admin</span>
+                        <button onclick="handleLogout()" class="btn-danger px-4 py-2 rounded-lg text-white text-sm font-medium">Log Keluar</button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <!-- Stats -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="glass rounded-2xl p-6 card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-300 text-sm">Jumlah Pengguna</p>
+                            <p class="text-3xl font-bold text-white mt-1" id="statUsers">0</p>
+                        </div>
+                        <div class="text-4xl">👥</div>
+                    </div>
+                </div>
+                <div class="glass rounded-2xl p-6 card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-300 text-sm">Jumlah Tempahan</p>
+                            <p class="text-3xl font-bold text-white mt-1" id="statBookings">0</p>
+                        </div>
+                        <div class="text-4xl">📅</div>
+                    </div>
+                </div>
+                <div class="glass rounded-2xl p-6 card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-300 text-sm">Tempahan Lulus</p>
+                            <p class="text-3xl font-bold text-green-400 mt-1" id="statApproved">0</p>
+                        </div>
+                        <div class="text-4xl">✅</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Navigation -->
+            <div class="flex gap-2 mb-6 no-print flex-wrap">
+                <button onclick="switchAdminTab('users')" id="adminTabUsers" class="px-6 py-3 rounded-xl text-sm font-medium transition-all tab-active"> Senarai Pengguna</button>
+                <button onclick="switchAdminTab('bookings')" id="adminTabBookings" class="px-6 py-3 rounded-xl text-sm font-medium transition-all text-gray-300 hover:text-white">📅 Pengurusan Tempahan</button>
+                <button onclick="switchAdminTab('addUser')" id="adminTabAddUser" class="px-6 py-3 rounded-xl text-sm font-medium transition-all text-gray-300 hover:text-white">➕ Tambah Pengguna</button>
+                <button onclick="switchAdminTab('addBooking')" id="adminTabAddBooking" class="px-6 py-3 rounded-xl text-sm font-medium transition-all text-gray-300 hover:text-white">➕ Tambah Tempahan</button>
+                <button onclick="printPage()" class="px-6 py-3 rounded-xl text-sm font-medium transition-all text-gray-300 hover:text-white ml-auto">🖨️ Cetak Halaman</button>
+            </div>
+
+            <!-- Admin: Users Management -->
+            <div id="adminUsersSection" class="fade-in">
+                <div class="glass rounded-2xl p-6 card-hover">
+                    <div class="flex items-center justify-between mb-4 flex-wrap gap-3">
+                        <h3 class="text-lg font-semibold text-white flex items-center gap-2">👥 Senarai Pengguna Berdaftar</h3>
+                        <input type="text" id="searchUser" oninput="renderAdminUsers()" placeholder="🔍 Cari pengguna..." class="px-4 py-2 rounded-lg text-sm w-64">
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead>
+                                <tr class="text-left text-gray-200">
+                                    <th class="px-4 py-3 rounded-tl-lg">Bil</th>
+                                    <th class="px-4 py-3">Nama</th>
+                                    <th class="px-4 py-3">No Matrik</th>
+                                    <th class="px-4 py-3">Email</th>
+                                    <th class="px-4 py-3">No Telefon</th>
+                                    <th class="px-4 py-3">Tarikh Daftar</th>
+                                    <th class="px-4 py-3 rounded-tr-lg no-print">Tindakan</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminUsersBody" class="text-gray-200">
+                            </tbody>
+                        </table>
+                    </div>
+                    <p id="adminUsersEmpty" class="text-center text-gray-400 py-8">Tiada pengguna berdaftar.</p>
+                </div>
+            </div>
+
+            <!-- Admin: Booking Management -->
+            <div id="adminBookingsSection" class="hidden fade-in">
+                <div class="glass rounded-2xl p-6 card-hover">
+                    <div class="flex items-center justify-between mb-4 flex-wrap gap-3">
+                        <h3 class="text-lg font-semibold text-white flex items-center gap-2"> Pengurusan Tempahan Bilik</h3>
+                        <input type="text" id="searchBooking" oninput="renderAdminBookings()" placeholder="🔍 Cari tempahan..." class="px-4 py-2 rounded-lg text-sm w-64">
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead>
+                                <tr class="text-left text-gray-200">
+                                    <th class="px-4 py-3 rounded-tl-lg">ID</th>
+                                    <th class="px-4 py-3">Nama</th>
+                                    <th class="px-4 py-3">No Matrik</th>
+                                    <th class="px-4 py-3">Tarikh</th>
+                                    <th class="px-4 py-3">Masa Mula</th>
+                                    <th class="px-4 py-3">Masa Tamat</th>
+                                    <th class="px-4 py-3">Status</th>
+                                    <th class="px-4 py-3 rounded-tr-lg no-print">Tindakan</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminBookingsBody" class="text-gray-200">
+                            </tbody>
+                        </table>
+                    </div>
+                    <p id="adminBookingsEmpty" class="text-center text-gray-400 py-8">Tiada rekod tempahan.</p>
+                </div>
+            </div>
+
+            <!-- Admin: Add User -->
+            <div id="adminAddUserSection" class="hidden fade-in">
+                <div class="glass rounded-2xl p-6 max-w-2xl card-hover">
+                    <h3 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">➕ Tambah Pengguna Baru</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-200 mb-1">Nama Pemohon</label>
+                            <input type="text" id="adminRegName" placeholder="Masukkan nama penuh" class="w-full px-4 py-3 rounded-xl">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-200 mb-1">Nombor Matrik</label>
+                            <input type="text" id="adminRegMatrix" placeholder="Contoh: A20210001" class="w-full px-4 py-3 rounded-xl">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-200 mb-1">Email</label>
+                            <input type="email" id="adminRegEmail" placeholder="contoh@email.com" class="w-full px-4 py-3 rounded-xl">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-200 mb-1">No Telefon</label>
+                            <input type="tel" id="adminRegPhone" placeholder="Contoh: 012-3456789" class="w-full px-4 py-3 rounded-xl">
+                        </div>
+                        <button onclick="adminAddUser()" class="btn-success w-full py-3 rounded-xl text-white font-semibold text-sm">Tambah Pengguna</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Admin: Add Booking -->
+            <div id="adminAddBookingSection" class="hidden fade-in">
+                <div class="glass rounded-2xl p-6 max-w-2xl card-hover">
+                    <h3 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">➕ Tambah Tempahan Bilik</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-200 mb-1">Pilih Pengguna</label>
+                            <select id="adminBookUser" class="w-full px-4 py-3 rounded-xl">
+                                <option value="">-- Pilih Pengguna --</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-200 mb-1">Tarikh Tempahan</label>
+                            <input type="date" id="adminBookDate" class="w-full px-4 py-3 rounded-xl">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-200 mb-1">Masa Mula</label>
+                            <input type="time" id="adminBookStart" class="w-full px-4 py-3 rounded-xl">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-200 mb-1">Masa Tamat</label>
+                            <input type="time" id="adminBookEnd" class="w-full px-4 py-3 rounded-xl">
+                        </div>
+                        <button onclick="adminAddBooking()" class="btn-success w-full py-3 rounded-xl text-white font-semibold text-sm">Tambah Tempahan</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== EDIT USER MODAL ===== -->
+    <div id="editUserModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 modal-overlay no-print">
+        <div class="glass rounded-2xl p-6 w-full max-w-md fade-in">
+            <h3 class="text-lg font-semibold text-white mb-4">✏️ Kemaskini Pengguna</h3>
+            <div class="space-y-4">
+                <input type="hidden" id="editUserId">
+                <div>
+                    <label class="block text-sm font-medium text-gray-200 mb-1">Nama</label>
+                    <input type="text" id="editUserName" class="w-full px-4 py-3 rounded-xl">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-200 mb-1">No Matrik</label>
+                    <input type="text" id="editUserMatrix" class="w-full px-4 py-3 rounded-xl">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-200 mb-1">Email</label>
+                    <input type="email" id="editUserEmail" class="w-full px-4 py-3 rounded-xl">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-200 mb-1">No Telefon</label>
+                    <input type="tel" id="editUserPhone" class="w-full px-4 py-3 rounded-xl">
+                </div>
+                <div class="flex gap-3">
+                    <button onclick="saveEditUser()" class="btn-success flex-1 py-3 rounded-xl text-white font-semibold text-sm">Simpan</button>
+                    <button onclick="closeModal('editUserModal')" class="btn-danger flex-1 py-3 rounded-xl text-white font-semibold text-sm">Batal</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== EDIT BOOKING MODAL ===== -->
+    <div id="editBookingModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 modal-overlay no-print">
+        <div class="glass rounded-2xl p-6 w-full max-w-md fade-in">
+            <h3 class="text-lg font-semibold text-white mb-4">✏️ Kemaskini Tempahan</h3>
+            <div class="space-y-4">
+                <input type="hidden" id="editBookingId">
+                <div>
+                    <label class="block text-sm font-medium text-gray-200 mb-1">Tarikh</label>
+                    <input type="date" id="editBookingDate" class="w-full px-4 py-3 rounded-xl">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-200 mb-1">Masa Mula</label>
+                    <input type="time" id="editBookingStart" class="w-full px-4 py-3 rounded-xl">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-200 mb-1">Masa Tamat</label>
+                    <input type="time" id="editBookingEnd" class="w-full px-4 py-3 rounded-xl">
+                </div>
+                <div class="flex gap-3">
+                    <button onclick="saveEditBooking()" class="btn-success flex-1 py-3 rounded-xl text-white font-semibold text-sm">Simpan</button>
+                    <button onclick="closeModal('editBookingModal')" class="btn-danger flex-1 py-3 rounded-xl text-white font-semibold text-sm">Batal</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== DATA STORAGE =====
+        let users = JSON.parse(localStorage.getItem('atx_users') || '[]');
+        let bookings = JSON.parse(localStorage.getItem('atx_bookings') || '[]');
+        let currentUser = JSON.parse(localStorage.getItem('atx_currentUser') || 'null');
+        let isAdmin = JSON.parse(localStorage.getItem('atx_isAdmin') || 'false');
+        let nextUserId = parseInt(localStorage.getItem('atx_nextUserId') || '1');
+        let nextBookingId = parseInt(localStorage.getItem('atx_nextBookingId') || '1');
+
+        function saveData() {
+            localStorage.setItem('atx_users', JSON.stringify(users));
+            localStorage.setItem('atx_bookings', JSON.stringify(bookings));
+            localStorage.setItem('atx_currentUser', JSON.stringify(currentUser));
+            localStorage.setItem('atx_isAdmin', JSON.stringify(isAdmin));
+            localStorage.setItem('atx_nextUserId', nextUserId.toString());
+            localStorage.setItem('atx_nextBookingId', nextBookingId.toString());
+        }
+
+        // ===== NOTIFICATIONS =====
+        function showNotification(message, type = 'success') {
+            const container = document.getElementById('notificationContainer');
+            const notif = document.createElement('div');
+            const colors = { success: 'bg-green-600', error: 'bg-red-600', warning: 'bg-amber-600', info: 'bg-indigo-600' };
+            const icons = { success: '✅', error: '❌', warning: '⚠️', info: 'ℹ️' };
+            notif.className = `notification ${colors[type]} text-white px-6 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2`;
+            notif.innerHTML = `<span>${icons[type]}</span> ${message}`;
+            container.appendChild(notif);
+            setTimeout(() => { notif.style.opacity = '0'; notif.style.transition = 'opacity 0.3s'; setTimeout(() => notif.remove(), 300); }, 3000);
+        }
+
+        // ===== PAGE NAVIGATION =====
+        function showPage(pageId) {
+            ['loginPage', 'registerPage', 'userDashboard', 'adminDashboard'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(pageId).classList.remove('hidden');
+        }
+
+        // ===== LOGIN TAB SWITCHER =====
+        function switchLoginTab(tab) {
+            const userBtn = document.getElementById('tabUserLogin');
+            const adminBtn = document.getElementById('tabAdminLogin');
+            const userForm = document.getElementById('userLoginForm');
+            const adminForm = document.getElementById('adminLoginForm');
+
+            if (tab === 'user') {
+                userBtn.classList.add('tab-active');
+                userBtn.classList.remove('text-gray-300');
+                adminBtn.classList.remove('tab-active');
+                adminBtn.classList.add('text-gray-300');
+                userForm.classList.remove('hidden');
+                adminForm.classList.add('hidden');
+            } else {
+                adminBtn.classList.add('tab-active');
+                adminBtn.classList.remove('text-gray-300');
+                userBtn.classList.remove('tab-active');
+                userBtn.classList.add('text-gray-300');
+                adminForm.classList.remove('hidden');
+                userForm.classList.add('hidden');
+            }
+        }
+
+        // ===== USER LOGIN =====
+        function handleUserLogin() {
+            const matrix = document.getElementById('loginMatrix').value.trim();
+            const email = document.getElementById('loginEmail').value.trim();
+
+            if (!matrix || !email) {
+                showNotification('Sila masukkan nombor matrik dan email.', 'error');
+                return;
+            }
+
+            const user = users.find(u => u.matrix.toLowerCase() === matrix.toLowerCase() && u.email.toLowerCase() === email.toLowerCase());
+            if (user) {
+                currentUser = user;
+                isAdmin = false;
+                saveData();
+                document.getElementById('userDisplayName').textContent = user.name;
+                showPage('userDashboard');
+                renderUserBookings();
+                renderMyBookings();
+                showNotification(`Selamat datang, ${user.name}!`, 'success');
+                document.getElementById('loginMatrix').value = '';
+                document.getElementById('loginEmail').value = '';
+            } else {
+                showNotification('Nombor matrik atau email tidak sah. Sila daftar dahulu.', 'error');
+            }
+        }
+
+        // ===== ADMIN LOGIN =====
+        function handleAdminLogin() {
+            const adminId = document.getElementById('adminId').value.trim();
+            const adminPass = document.getElementById('adminPassword').value.trim();
+
+            if (!adminId || !adminPass) {
+                showNotification('Sila masukkan ID dan kata laluan admin.', 'error');
+                return;
+            }
+
+            if (adminId === 'admin' && adminPass === 'admin123') {
+                isAdmin = true;
+                currentUser = null;
+                saveData();
+                showPage('adminDashboard');
+                renderAdminUsers();
+                renderAdminBookings();
+                updateStats();
+                populateUserDropdown();
+                showNotification('Log masuk admin berjaya!', 'success');
+                document.getElementById('adminId').value = '';
+                document.getElementById('adminPassword').value = '';
+            } else {
+                showNotification('ID atau kata laluan admin tidak sah!', 'error');
+            }
+        }
+
+        // ===== REGISTER =====
+        function handleRegister() {
+            const name = document.getElementById('regName').value.trim();
+            const matrix = document.getElementById('regMatrix').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const phone = document.getElementById('regPhone').value.trim();
+
+            if (!name || !matrix || !email || !phone) {
+                showNotification('Sila isi semua maklumat.', 'error');
+                return;
+            }
+
+            if (users.find(u => u.matrix.toLowerCase() === matrix.toLowerCase())) {
+                showNotification('Nombor matrik sudah didaftarkan!', 'error');
+                return;
+            }
+
+            if (users.find(u => u.email.toLowerCase() === email.toLowerCase())) {
+                showNotification('Email sudah didaftarkan!', 'error');
+                return;
+            }
+
+            const newUser = {
+                id: nextUserId++,
+                name, matrix, email, phone,
+                regDate: new Date().toLocaleDateString('ms-MY')
+            };
+            users.push(newUser);
+            saveData();
+
+            showNotification('Pendaftaran berjaya! Sila log masuk.', 'success');
+            document.getElementById('regName').value = '';
+            document.getElementById('regMatrix').value = '';
+            document.getElementById('regEmail').value = '';
+            document.getElementById('regPhone').value = '';
+
+            setTimeout(() => showPage('loginPage'), 1000);
+        }
+
+        // ===== USER BOOKING =====
+        function addBooking() {
+            const date = document.getElementById('bookDate').value;
+            const start = document.getElementById('bookStart').value;
+            const end = document.getElementById('bookEnd').value;
+
+            if (!date || !start || !end) {
+                showNotification('Sila isi semua maklumat tempahan.', 'error');
+                return;
+            }
+
+            if (start >= end) {
+                showNotification('Masa tamat mesti lebih lewat dari masa mula.', 'error');
+                return;
+            }
+
+            const overlap = bookings.find(b =>
+                b.userId === currentUser.id &&
+                b.date === date &&
+                ((start >= b.startTime && start < b.endTime) || (end > b.startTime && end <= b.endTime) || (start <= b.startTime && end >= b.endTime))
+            );
+            if (overlap) {
+                showNotification('Julat masa bertindih dengan tempahan sedia ada!', 'error');
+                return;
+            }
+
+            const newBooking = {
+                id: nextBookingId++,
+                userId: currentUser.id,
+                userName: currentUser.name,
+                userMatrix: currentUser.matrix,
+                date, startTime: start, endTime: end,
+                status: 'Menunggu',
+                createdAt: new Date().toLocaleDateString('ms-MY')
+            };
+            bookings.push(newBooking);
+            saveData();
+
+            showNotification('Tempahan berjaya ditambah!', 'success');
+            document.getElementById('bookDate').value = '';
+            document.getElementById('bookStart').value = '';
+            document.getElementById('bookEnd').value = '';
+            renderUserBookings();
+            renderMyBookings();
+        }
+
+        function renderUserBookings() {
+            const body = document.getElementById('userBookingBody');
+            const empty = document.getElementById('userBookingEmpty');
+            const myBookings = bookings.filter(b => b.userId === currentUser.id);
+
+            if (myBookings.length === 0) {
+                body.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+
+            empty.classList.add('hidden');
+            body.innerHTML = myBookings.map((b, i) => {
+                const statusColors = { 'Menunggu': 'bg-amber-500/20 text-amber-300', 'Lulus': 'bg-green-500/20 text-green-300', 'Ditolak': 'bg-red-500/20 text-red-300' };
+                return `<tr class="border-b border-white/10 slide-in" style="animation-delay:${i * 0.05}s">
+                    <td class="px-4 py-3">${i + 1}</td>
+                    <td class="px-4 py-3">${formatDate(b.date)}</td>
+                    <td class="px-4 py-3">${b.startTime}</td>
+                    <td class="px-4 py-3">${b.endTime}</td>
+                    <td class="px-4 py-3"><span class="px-2 py-1 rounded-full text-xs font-medium ${statusColors[b.status] || 'bg-gray-500/20 text-gray-300'}">${b.status}</span></td>
+                    <td class="px-4 py-3 no-print">
+                        <button onclick="editBooking('${b.id}')" class="btn-warning px-3 py-1 rounded-lg text-white text-xs font-medium mr-1">Kemaskini</button>
+                        <button onclick="deleteBooking('${b.id}')" class="btn-danger px-3 py-1 rounded-lg text-white text-xs font-medium">Padam</button>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        function renderMyBookings() {
+            const body = document.getElementById('myBookingsBody');
+            const empty = document.getElementById('myBookingsEmpty');
+            const myBookings = bookings.filter(b => b.userId === currentUser.id);
+
+            if (myBookings.length === 0) {
+                body.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+
+            empty.classList.add('hidden');
+            body.innerHTML = myBookings.map((b, i) => {
+                const statusColors = { 'Menunggu': 'bg-amber-500/20 text-amber-300', 'Lulus': 'bg-green-500/20 text-green-300', 'Ditolak': 'bg-red-500/20 text-red-300' };
+                return `<tr class="border-b border-white/10 slide-in" style="animation-delay:${i * 0.05}s">
+                    <td class="px-4 py-3">BK${String(b.id).padStart(3, '0')}</td>
+                    <td class="px-4 py-3">${b.userName}</td>
+                    <td class="px-4 py-3">${b.userMatrix}</td>
+                    <td class="px-4 py-3">${formatDate(b.date)}</td>
+                    <td class="px-4 py-3">${b.startTime}</td>
+                    <td class="px-4 py-3">${b.endTime}</td>
+                    <td class="px-4 py-3"><span class="px-2 py-1 rounded-full text-xs font-medium ${statusColors[b.status] || 'bg-gray-500/20 text-gray-300'}">${b.status}</span></td>
+                </tr>`;
+            }).join('');
+        }
+
+        // ===== USER TABS =====
+        function switchUserTab(tab) {
+            const bookingBtn = document.getElementById('userTabBooking');
+            const myBtn = document.getElementById('userTabMyBookings');
+
+            if (tab === 'booking') {
+                bookingBtn.classList.add('tab-active');
+                bookingBtn.classList.remove('text-gray-300');
+                myBtn.classList.remove('tab-active');
+                myBtn.classList.add('text-gray-300');
+                document.getElementById('userBookingSection').classList.remove('hidden');
+                document.getElementById('userMyBookingsSection').classList.add('hidden');
+            } else {
+                myBtn.classList.add('tab-active');
+                myBtn.classList.remove('text-gray-300');
+                bookingBtn.classList.remove('tab-active');
+                bookingBtn.classList.add('text-gray-300');
+                document.getElementById('userBookingSection').classList.add('hidden');
+                document.getElementById('userMyBookingsSection').classList.remove('hidden');
+                renderMyBookings();
+            }
+        }
+
+        // ===== ADMIN TABS =====
+        function switchAdminTab(tab) {
+            const tabs = {
+                users: { btn: 'adminTabUsers', section: 'adminUsersSection' },
+                bookings: { btn: 'adminTabBookings', section: 'adminBookingsSection' },
+                addUser: { btn: 'adminTabAddUser', section: 'adminAddUserSection' },
+                addBooking: { btn: 'adminTabAddBooking', section: 'adminAddBookingSection' }
+            };
+
+            Object.keys(tabs).forEach(key => {
+                const btn = document.getElementById(tabs[key].btn);
+                const section = document.getElementById(tabs[key].section);
+                if (key === tab) {
+                    btn.classList.add('tab-active');
+                    btn.classList.remove('text-gray-300');
+                    section.classList.remove('hidden');
+                } else {
+                    btn.classList.remove('tab-active');
+                    btn.classList.add('text-gray-300');
+                    section.classList.add('hidden');
+                }
+            });
+
+            if (tab === 'addBooking') populateUserDropdown();
+        }
+
+        // ===== ADMIN: USER MANAGEMENT =====
+        function renderAdminUsers() {
+            const body = document.getElementById('adminUsersBody');
+            const empty = document.getElementById('adminUsersEmpty');
+            const search = (document.getElementById('searchUser')?.value || '').toLowerCase();
+            const filtered = users.filter(u =>
+                u.name.toLowerCase().includes(search) ||
+                u.matrix.toLowerCase().includes(search) ||
+                u.email.toLowerCase().includes(search) ||
+                u.phone.includes(search)
+            );
+
+            if (filtered.length === 0) {
+                body.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+
+            empty.classList.add('hidden');
+            body.innerHTML = filtered.map((u, i) => `<tr class="border-b border-white/10 slide-in" style="animation-delay:${i * 0.05}s">
+                <td class="px-4 py-3">${i + 1}</td>
+                <td class="px-4 py-3 font-medium">${u.name}</td>
+                <td class="px-4 py-3">${u.matrix}</td>
+                <td class="px-4 py-3">${u.email}</td>
+                <td class="px-4 py-3">${u.phone}</td>
+                <td class="px-4 py-3">${u.regDate}</td>
+                <td class="px-4 py-3 no-print">
+                    <button onclick="openEditUser(${u.id})" class="btn-warning px-3 py-1 rounded-lg text-white text-xs font-medium mr-1">Kemaskini</button>
+                    <button onclick="deleteUser(${u.id})" class="btn-danger px-3 py-1 rounded-lg text-white text-xs font-medium">Padam</button>
+                </td>
+            </tr>`).join('');
+        }
+
+        function adminAddUser() {
+            const name = document.getElementById('adminRegName').value.trim();
+            const matrix = document.getElementById('adminRegMatrix').value.trim();
+            const email = document.getElementById('adminRegEmail').value.trim();
+            const phone = document.getElementById('adminRegPhone').value.trim();
+
+            if (!name || !matrix || !email || !phone) {
+                showNotification('Sila isi semua maklumat.', 'error');
+                return;
+            }
+
+            if (users.find(u => u.matrix.toLowerCase() === matrix.toLowerCase())) {
+                showNotification('Nombor matrik sudah wujud!', 'error');
+                return;
+            }
+
+            users.push({
+                id: nextUserId++,
+                name, matrix, email, phone,
+                regDate: new Date().toLocaleDateString('ms-MY')
+            });
+            saveData();
+
+            showNotification('Pengguna berjaya ditambah!', 'success');
+            document.getElementById('adminRegName').value = '';
+            document.getElementById('adminRegMatrix').value = '';
+            document.getElementById('adminRegEmail').value = '';
+            document.getElementById('adminRegPhone').value = '';
+            renderAdminUsers();
+            updateStats();
+            populateUserDropdown();
+        }
+
+        function openEditUser(id) {
+            const user = users.find(u => u.id === id);
+            if (!user) return;
+            document.getElementById('editUserId').value = id;
+            document.getElementById('editUserName').value = user.name;
+            document.getElementById('editUserMatrix').value = user.matrix;
+            document.getElementById('editUserEmail').value = user.email;
+            document.getElementById('editUserPhone').value = user.phone;
+            document.getElementById('editUserModal').classList.remove('hidden');
+        }
+
+        function saveEditUser() {
+            const id = parseInt(document.getElementById('editUserId').value);
+            const name = document.getElementById('editUserName').value.trim();
+            const matrix = document.getElementById('editUserMatrix').value.trim();
+            const email = document.getElementById('editUserEmail').value.trim();
+            const phone = document.getElementById('editUserPhone').value.trim();
+
+            if (!name || !matrix || !email || !phone) {
+                showNotification('Sila isi semua maklumat.', 'error');
+                return;
+            }
+
+            const dup = users.find(u => u.id !== id && (u.matrix.toLowerCase() === matrix.toLowerCase() || u.email.toLowerCase() === email.toLowerCase()));
+            if (dup) {
+                showNotification('Nombor matrik atau email sudah digunakan!', 'error');
+                return;
+            }
+
+            const user = users.find(u => u.id === id);
+            user.name = name; user.matrix = matrix; user.email = email; user.phone = phone;
+
+            bookings.filter(b => b.userId === id).forEach(b => {
+                b.userName = name;
+                b.userMatrix = matrix;
+            });
+
+            saveData();
+            closeModal('editUserModal');
+            renderAdminUsers();
+            renderAdminBookings();
+            showNotification('Pengguna berjaya dikemaskini!', 'success');
+        }
+
+        function deleteUser(id) {
+            if (!confirm('Adakah anda pasti ingin memadam pengguna ini? Semua tempahan berkaitan juga akan dipadam.')) return;
+            users = users.filter(u => u.id !== id);
+            bookings = bookings.filter(b => b.userId !== id);
+            saveData();
+            renderAdminUsers();
+            renderAdminBookings();
+            updateStats();
+            populateUserDropdown();
+            showNotification('Pengguna berjaya dipadam.', 'warning');
+        }
+
+        // ===== ADMIN: BOOKING MANAGEMENT =====
+        function renderAdminBookings() {
+            const body = document.getElementById('adminBookingsBody');
+            const empty = document.getElementById('adminBookingsEmpty');
+            const search = (document.getElementById('searchBooking')?.value || '').toLowerCase();
+            const filtered = bookings.filter(b =>
+                b.userName.toLowerCase().includes(search) ||
+                b.userMatrix.toLowerCase().includes(search) ||
+                b.date.includes(search)
+            );
+
+            if (filtered.length === 0) {
+                body.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+
+            empty.classList.add('hidden');
+            const statusColors = { 'Menunggu': 'bg-amber-500/20 text-amber-300', 'Lulus': 'bg-green-500/20 text-green-300', 'Ditolak': 'bg-red-500/20 text-red-300' };
+            body.innerHTML = filtered.map((b, i) => `<tr class="border-b border-white/10 slide-in" style="animation-delay:${i * 0.05}s">
+                <td class="px-4 py-3">BK${String(b.id).padStart(3, '0')}</td>
+                <td class="px-4 py-3 font-medium">${b.userName}</td>
+                <td class="px-4 py-3">${b.userMatrix}</td>
+                <td class="px-4 py-3">${formatDate(b.date)}</td>
+                <td class="px-4 py-3">${b.startTime}</td>
+                <td class="px-4 py-3">${b.endTime}</td>
+                <td class="px-4 py-3"><span class="px-2 py-1 rounded-full text-xs font-medium ${statusColors[b.status] || 'bg-gray-500/20 text-gray-300'}">${b.status}</span></td>
+                <td class="px-4 py-3 no-print flex gap-1 flex-wrap">
+                    <button onclick="approveBooking(${b.id})" class="btn-success px-2 py-1 rounded text-white text-xs font-medium">✅</button>
+                    <button onclick="rejectBooking(${b.id})" class="btn-danger px-2 py-1 rounded text-white text-xs font-medium">❌</button>
+                    <button onclick="openEditBooking(${b.id})" class="btn-warning px-2 py-1 rounded text-white text-xs font-medium">✏️</button>
+                    <button onclick="deleteBookingAdmin(${b.id})" class="bg-gray-600 hover:bg-gray-500 px-2 py-1 rounded text-white text-xs font-medium transition-all">🗑️</button>
+                </td>
+            </tr>`).join('');
+        }
+
+        function approveBooking(id) {
+            const b = bookings.find(x => x.id === id);
+            if (b) { b.status = 'Lulus'; saveData(); renderAdminBookings(); updateStats(); showNotification('Tempahan diluluskan!', 'success'); }
+        }
+
+        function rejectBooking(id) {
+            const b = bookings.find(x => x.id === id);
+            if (b) { b.status = 'Ditolak'; saveData(); renderAdminBookings(); updateStats(); showNotification('Tempahan ditolak.', 'warning'); }
+        }
+
+        function openEditBooking(id) {
+            const b = bookings.find(x => x.id === id);
+            if (!b) return;
+            document.getElementById('editBookingId').value = id;
+            document.getElementById('editBookingDate').value = b.date;
+            document.getElementById('editBookingStart').value = b.startTime;
+            document.getElementById('editBookingEnd').value = b.endTime;
+            document.getElementById('editBookingModal').classList.remove('hidden');
+        }
+
+        function saveEditBooking() {
+            const id = parseInt(document.getElementById('editBookingId').value);
+            const date = document.getElementById('editBookingDate').value;
+            const start = document.getElementById('editBookingStart').value;
+            const end = document.getElementById('editBookingEnd').value;
+
+            if (!date || !start || !end) {
+                showNotification('Sila isi semua maklumat.', 'error');
+                return;
+            }
+
+            if (start >= end) {
+                showNotification('Masa tamat mesti lebih lewat dari masa mula.', 'error');
+                return;
+            }
+
+            const b = bookings.find(x => x.id === id);
+            b.date = date; b.startTime = start; b.endTime = end;
+            saveData();
+            closeModal('editBookingModal');
+            renderAdminBookings();
+            renderUserBookings();
+            renderMyBookings();
+            showNotification('Tempahan berjaya dikemaskini!', 'success');
+        }
+
+        function deleteBooking(id) {
+            if (!confirm('Adakah anda pasti ingin memadam tempahan ini?')) return;
+            bookings = bookings.filter(b => b.id !== id);
+            saveData();
+            renderUserBookings();
+            renderMyBookings();
+            showNotification('Tempahan berjaya dipadam.', 'warning');
+        }
+
+        function deleteBookingAdmin(id) {
+            if (!confirm('Adakah anda pasti ingin memadam tempahan ini?')) return;
+            bookings = bookings.filter(b => b.id !== id);
+            saveData();
+            renderAdminBookings();
+            updateStats();
+            showNotification('Tempahan berjaya dipadam.', 'warning');
+        }
+
+        function adminAddBooking() {
+            const userId = parseInt(document.getElementById('adminBookUser').value);
+            const date = document.getElementById('adminBookDate').value;
+            const start = document.getElementById('adminBookStart').value;
+            const end = document.getElementById('adminBookEnd').value;
+
+            if (!userId || !date || !start || !end) {
+                showNotification('Sila isi semua maklumat.', 'error');
+                return;
+            }
+
+            if (start >= end) {
+                showNotification('Masa tamat mesti lebih lewat dari masa mula.', 'error');
+                return;
+            }
+
+            const user = users.find(u => u.id === userId);
+            bookings.push({
+                id: nextBookingId++,
+                userId: user.id,
+                userName: user.name,
+                userMatrix: user.matrix,
+                date, startTime: start, endTime: end,
+                status: 'Lulus',
+                createdAt: new Date().toLocaleDateString('ms-MY')
+            });
+            saveData();
+
+            showNotification('Tempahan berjaya ditambah!', 'success');
+            document.getElementById('adminBookDate').value = '';
+            document.getElementById('adminBookStart').value = '';
+            document.getElementById('adminBookEnd').value = '';
+            renderAdminBookings();
+            updateStats();
+        }
+
+        function populateUserDropdown() {
+            const select = document.getElementById('adminBookUser');
+            select.innerHTML = '<option value="">-- Pilih Pengguna --</option>' +
+                users.map(u => `<option value="${u.id}">${u.name} (${u.matrix})</option>`).join('');
+        }
+
+        // ===== STATS =====
+        function updateStats() {
+            document.getElementById('statUsers').textContent = users.length;
+            document.getElementById('statBookings').textContent = bookings.length;
+            document.getElementById('statApproved').textContent = bookings.filter(b => b.status === 'Lulus').length;
+        }
+
+        // ===== MODAL =====
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        // ===== PRINT =====
+        function printPage() {
+            window.print();
+        }
+
+        // ===== LOGOUT =====
+        function handleLogout() {
+            currentUser = null;
+            isAdmin = false;
+            saveData();
+            showPage('loginPage');
+            showNotification('Anda telah log keluar.', 'info');
+        }
+
+        // ===== FORMAT DATE =====
+        function formatDate(dateStr) {
+            if (!dateStr) return '-';
+            const d = new Date(dateStr);
+            const months = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'];
+            return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+        }
+
+        // ===== INIT =====
+        window.addEventListener('DOMContentLoaded', () => {
+            if (isAdmin) {
+                showPage('adminDashboard');
+                renderAdminUsers();
+                renderAdminBookings();
+                updateStats();
+                populateUserDropdown();
+            } else if (currentUser) {
+                document.getElementById('userDisplayName').textContent = currentUser.name;
+                showPage('userDashboard');
+                renderUserBookings();
+                renderMyBookings();
+            } else {
+                showPage('loginPage');
+            }
+
+            const today = new Date().toISOString().split('T')[0];
+            document.querySelectorAll('input[type="date"]').forEach(el => el.min = today);
+        });
+
+        document.querySelectorAll('.modal-overlay').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) modal.classList.add('hidden');
+            });
+        });
+    </script>
+</body>
+</html>
+
